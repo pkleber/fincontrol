@@ -12,6 +12,7 @@ const AVISOS = (() => {
   const CHAVE_PENDENTE = "fincontrol.avisoPendente"; // sessionStorage
   const TIPOS = ["sucesso", "erro", "info"];
   const DURACAO_MS = { sucesso: 4000, info: 4000, erro: 8000 };
+  const DURACAO_COM_ACAO_MS = 8000; // tempo para a pessoa perceber e clicar em "Desfazer"
   const SAIDA_MS = 250;
 
   const ICONES = { sucesso: "✓", erro: "!", info: "i" };
@@ -45,8 +46,12 @@ const AVISOS = (() => {
     return area;
   }
 
-  /** Mostra um aviso. Erros ficam mais tempo e são lidos na hora por leitores de tela. */
-  function mostrar(texto, { tipo = "info" } = {}) {
+  /**
+   * Mostra um aviso. Erros ficam mais tempo e são lidos na hora por leitores de tela.
+   * `acao: { rotulo, aoClicar }` acrescenta um botão (ex.: "Desfazer") e deixa o
+   * aviso mais tempo na tela; o tempo para enquanto o mouse ou o foco estão nele.
+   */
+  function mostrar(texto, { tipo = "info", acao = null } = {}) {
     const tipoFinal = TIPOS.includes(tipo) ? tipo : "info";
     const aviso = el("div", `aviso aviso--${tipoFinal}`);
     aviso.setAttribute("role", tipoFinal === "erro" ? "alert" : "status");
@@ -57,7 +62,14 @@ const AVISOS = (() => {
 
     const icone = el("span", "aviso__icone", ICONES[tipoFinal]);
     icone.setAttribute("aria-hidden", "true");
-    aviso.append(icone, el("p", "aviso__texto", String(texto)), fechar);
+    aviso.append(icone, el("p", "aviso__texto", String(texto)));
+    let botaoAcao = null;
+    if (acao && typeof acao.aoClicar === "function") {
+      botaoAcao = el("button", "aviso__acao", acao.rotulo || "Desfazer");
+      botaoAcao.type = "button";
+      aviso.appendChild(botaoAcao);
+    }
+    aviso.appendChild(fechar);
     const area = areaDeAvisos();
     area.appendChild(aviso);
 
@@ -69,7 +81,22 @@ const AVISOS = (() => {
       setTimeout(() => aviso.remove(), SAIDA_MS);
     };
     fechar.addEventListener("click", remover);
-    setTimeout(remover, DURACAO_MS[tipoFinal]);
+    if (botaoAcao) {
+      botaoAcao.addEventListener("click", () => {
+        remover();
+        acao.aoClicar();
+      });
+    }
+
+    // Timer que pausa com mouse/foco em cima e recomeça quando sai
+    const duracao = botaoAcao ? DURACAO_COM_ACAO_MS : DURACAO_MS[tipoFinal];
+    let timer = setTimeout(remover, duracao);
+    const pausar = () => clearTimeout(timer);
+    const retomar = () => { clearTimeout(timer); timer = setTimeout(remover, duracao); };
+    aviso.addEventListener("mouseenter", pausar);
+    aviso.addEventListener("mouseleave", retomar);
+    aviso.addEventListener("focusin", pausar);
+    aviso.addEventListener("focusout", retomar);
   }
 
   /** Guarda um aviso para aparecer depois de recarregar (ex.: "Backup restaurado") */

@@ -233,19 +233,16 @@ function cancelarEdicaoCaixinha() {
   cxCancelar.hidden = true;
 }
 
-async function excluirCaixinha(id) {
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir esta caixinha?",
-    mensagem: "Todos os aportes dela também serão excluídos. Esta ação não pode ser desfeita.",
-    confirmar: "Excluir", perigo: true,
+function excluirCaixinha(id) {
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.caixinhas],
+    aplicar: () => {
+      salvarLista(STORAGE_CHAVES.caixinhas, lerLista(STORAGE_CHAVES.caixinhas).filter((c) => c.id !== id));
+      if (id === caixinhaEmEdicao) cancelarEdicaoCaixinha();
+    },
+    atualizarTela: renderizar,
+    mensagem: "Caixinha excluída, com os aportes dela.",
   });
-  if (!confirmado) return;
-
-  const caixinhas = lerLista(STORAGE_CHAVES.caixinhas).filter((c) => c.id !== id);
-  salvarLista(STORAGE_CHAVES.caixinhas, caixinhas);
-  if (id === caixinhaEmEdicao) cancelarEdicaoCaixinha();
-  renderizar();
-  AVISOS.mostrar("Caixinha excluída.", { tipo: "sucesso" });
 }
 
 /** Registra um aporte com a data de hoje */

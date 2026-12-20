@@ -363,6 +363,24 @@
   overflow-wrap: anywhere;
 }
 
+.aviso__acao {
+  flex: none;
+  padding: 2px 10px;
+  border: 1px solid var(--aviso-cor);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--aviso-cor);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.aviso__acao:hover,
+.aviso__acao:focus-visible {
+  background-color: var(--aviso-cor);
+  color: #ffffff;
+}
+
 .aviso__fechar {
   flex: none;
   padding: 2px 6px;

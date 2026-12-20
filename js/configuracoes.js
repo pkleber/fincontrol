@@ -112,29 +112,28 @@ function adicionarCategoria(evento) {
   AVISOS.mostrar(`Categoria "${nome}" adicionada.`, { tipo: "sucesso" });
 }
 
-async function excluirCategoria(id) {
-  const transacoes = lerLista(STORAGE_CHAVES.transacoes);
-  const vinculadas = transacoes.filter((t) => t.categoriaId === id).length;
+function excluirCategoria(id) {
+  const vinculadas = lerLista(STORAGE_CHAVES.transacoes).filter((t) => t.categoriaId === id).length;
+  const aviso = vinculadas > 0
+    ? ` ${vinculadas} transaç${vinculadas === 1 ? "ão ficou" : "ões ficaram"} sem categoria.`
+    : "";
 
-  const mensagem = vinculadas > 0
-    ? `${vinculadas} transação(ões) usam esta categoria e ficarão "sem categoria". Excluir mesmo assim?`
-    : "Esta ação não pode ser desfeita.";
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir esta categoria?", mensagem, confirmar: "Excluir", perigo: true,
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.transacoes, STORAGE_CHAVES.orcamentos, STORAGE_CHAVES.categorias],
+    aplicar: () => {
+      // Desvincula as transações (não as apaga — histórico preservado)
+      const transacoes = lerLista(STORAGE_CHAVES.transacoes)
+        .map((t) => (t.categoriaId === id ? { ...t, categoriaId: null } : t));
+      salvarLista(STORAGE_CHAVES.transacoes, transacoes);
+
+      const orcamentos = lerLista(STORAGE_CHAVES.orcamentos).filter((o) => o.categoriaId !== id);
+      salvarLista(STORAGE_CHAVES.orcamentos, orcamentos);
+
+      salvarLista(STORAGE_CHAVES.categorias, lerLista(STORAGE_CHAVES.categorias).filter((c) => c.id !== id));
+    },
+    atualizarTela: renderizarCategorias,
+    mensagem: `Categoria excluída.${aviso}`,
   });
-  if (!confirmado) return;
-
-  // Desvincula as transações (não as apaga — histórico preservado)
-  transacoes.forEach((t) => { if (t.categoriaId === id) t.categoriaId = null; });
-  salvarLista(STORAGE_CHAVES.transacoes, transacoes);
-
-  const orcamentos = lerLista(STORAGE_CHAVES.orcamentos).filter((o) => o.categoriaId !== id);
-  salvarLista(STORAGE_CHAVES.orcamentos, orcamentos);
-
-  const categorias = lerLista(STORAGE_CHAVES.categorias).filter((c) => c.id !== id);
-  salvarLista(STORAGE_CHAVES.categorias, categorias);
-  renderizarCategorias();
-  AVISOS.mostrar("Categoria excluída.", { tipo: "sucesso" });
 }
 
 // ---------- Backup ----------
@@ -171,17 +170,6 @@ async function exportarBackup() {
   });
   baixarArquivo(blob, `fincontrol_backup_${hojeISO()}.json`);
   AVISOS.mostrar("Backup gerado. Guarde o arquivo em local seguro.", { tipo: "sucesso" });
-}
-
-/**
- * Devolve ao localStorage os valores brutos guardados antes da importação.
- * Primeiro libera o espaço do backup parcial, depois regrava a cópia.
- */
-function restaurarCopia(copia) {
-  copia.forEach(([chave]) => localStorage.removeItem(chave));
-  copia.forEach(([chave, bruto]) => {
-    if (bruto !== null) localStorage.setItem(chave, bruto);
-  });
 }
 
 /** Maior backup aceito: o localStorage inteiro tem ~5 MB, mais que isso não caberia */
@@ -234,7 +222,7 @@ function importarBackup(evento) {
         if (backup[nome] !== undefined) gravar(chave, backup[nome]);
       });
     } catch (erro) {
-      restaurarCopia(copiaAtual);
+      restaurarChaves(copiaAtual);
       console.error("FinControl: falha ao importar o backup", erro);
       AVISOS.mostrar("A importação falhou e foi desfeita: seus dados anteriores foram mantidos.", { tipo: "erro" });
       return;

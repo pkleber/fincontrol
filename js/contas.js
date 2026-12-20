@@ -266,33 +266,30 @@ function cancelarEdicaoConta() {
   contaCancelar.hidden = true;
 }
 
-async function excluirConta(id) {
-  const transacoes = lerLista(STORAGE_CHAVES.transacoes);
-  const vinculadas = transacoes.filter((t) => t.contaId === id).length;
+function excluirConta(id) {
+  const vinculadas = lerLista(STORAGE_CHAVES.transacoes).filter((t) => t.contaId === id).length;
+  const aviso = vinculadas > 0
+    ? ` ${vinculadas} transaç${vinculadas === 1 ? "ão ficou" : "ões ficaram"} sem conta.`
+    : "";
 
-  const mensagem = vinculadas > 0
-    ? `Esta conta tem ${vinculadas} transação(ões) vinculada(s), que ficarão sem conta. Excluir mesmo assim?`
-    : "Esta ação não pode ser desfeita.";
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir esta conta?", mensagem, confirmar: "Excluir", perigo: true,
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.transacoes, STORAGE_CHAVES.cartoes, STORAGE_CHAVES.contas],
+    aplicar: () => {
+      // Desvincula as transações e os cartões antes de excluir
+      const transacoes = lerLista(STORAGE_CHAVES.transacoes)
+        .map((t) => (t.contaId === id ? { ...t, contaId: null } : t));
+      salvarLista(STORAGE_CHAVES.transacoes, transacoes);
+
+      const cartoes = lerLista(STORAGE_CHAVES.cartoes)
+        .map((c) => (c.contaId === id ? { ...c, contaId: null } : c));
+      salvarLista(STORAGE_CHAVES.cartoes, cartoes);
+
+      salvarLista(STORAGE_CHAVES.contas, lerLista(STORAGE_CHAVES.contas).filter((c) => c.id !== id));
+      if (id === contaEmEdicao) cancelarEdicaoConta();
+    },
+    atualizarTela: () => { renderizarContas(); renderizarCartoes(); },
+    mensagem: `Conta excluída.${aviso}`,
   });
-  if (!confirmado) return;
-
-  // Desvincula as transações e os cartões antes de excluir
-  transacoes.forEach((t) => { if (t.contaId === id) t.contaId = null; });
-  salvarLista(STORAGE_CHAVES.transacoes, transacoes);
-
-  const cartoes = lerLista(STORAGE_CHAVES.cartoes);
-  cartoes.forEach((c) => { if (c.contaId === id) c.contaId = null; });
-  salvarLista(STORAGE_CHAVES.cartoes, cartoes);
-
-  const contas = lerLista(STORAGE_CHAVES.contas).filter((c) => c.id !== id);
-  salvarLista(STORAGE_CHAVES.contas, contas);
-
-  if (id === contaEmEdicao) cancelarEdicaoConta();
-  renderizarContas();
-  renderizarCartoes();
-  AVISOS.mostrar("Conta excluída.", { tipo: "sucesso" });
 }
 
 // ---------- CRUD: cartões ----------
@@ -353,27 +350,25 @@ function cancelarEdicaoCartao() {
   cartaoCancelar.hidden = true;
 }
 
-async function excluirCartao(id) {
-  const transacoes = lerLista(STORAGE_CHAVES.transacoes);
-  const vinculadas = transacoes.filter((t) => t.cartaoId === id).length;
+function excluirCartao(id) {
+  const vinculadas = lerLista(STORAGE_CHAVES.transacoes).filter((t) => t.cartaoId === id).length;
+  const aviso = vinculadas > 0
+    ? ` ${vinculadas} transaç${vinculadas === 1 ? "ão ficou" : "ões ficaram"} sem cartão.`
+    : "";
 
-  const mensagem = vinculadas > 0
-    ? `Este cartão tem ${vinculadas} transação(ões) vinculada(s), que ficarão sem cartão. Excluir mesmo assim?`
-    : "Esta ação não pode ser desfeita.";
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir este cartão?", mensagem, confirmar: "Excluir", perigo: true,
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.transacoes, STORAGE_CHAVES.cartoes],
+    aplicar: () => {
+      const transacoes = lerLista(STORAGE_CHAVES.transacoes)
+        .map((t) => (t.cartaoId === id ? { ...t, cartaoId: null } : t));
+      salvarLista(STORAGE_CHAVES.transacoes, transacoes);
+
+      salvarLista(STORAGE_CHAVES.cartoes, lerLista(STORAGE_CHAVES.cartoes).filter((c) => c.id !== id));
+      if (id === cartaoEmEdicao) cancelarEdicaoCartao();
+    },
+    atualizarTela: renderizarCartoes,
+    mensagem: `Cartão excluído.${aviso}`,
   });
-  if (!confirmado) return;
-
-  transacoes.forEach((t) => { if (t.cartaoId === id) t.cartaoId = null; });
-  salvarLista(STORAGE_CHAVES.transacoes, transacoes);
-
-  const cartoes = lerLista(STORAGE_CHAVES.cartoes).filter((c) => c.id !== id);
-  salvarLista(STORAGE_CHAVES.cartoes, cartoes);
-
-  if (id === cartaoEmEdicao) cancelarEdicaoCartao();
-  renderizarCartoes();
-  AVISOS.mostrar("Cartão excluído.", { tipo: "sucesso" });
 }
 
 // ---------- Eventos ----------

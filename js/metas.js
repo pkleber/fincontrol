@@ -178,18 +178,16 @@ function cancelarEdicaoMeta() {
   metaCancelar.hidden = true;
 }
 
-async function excluirMeta(id) {
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir esta meta?", mensagem: "Esta ação não pode ser desfeita.",
-    confirmar: "Excluir", perigo: true,
+function excluirMeta(id) {
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.metas],
+    aplicar: () => {
+      salvarLista(STORAGE_CHAVES.metas, lerLista(STORAGE_CHAVES.metas).filter((m) => m.id !== id));
+      if (id === metaEmEdicao) cancelarEdicaoMeta();
+    },
+    atualizarTela: renderizarMetas,
+    mensagem: "Meta excluída.",
   });
-  if (!confirmado) return;
-
-  const metas = lerLista(STORAGE_CHAVES.metas).filter((m) => m.id !== id);
-  salvarLista(STORAGE_CHAVES.metas, metas);
-  if (id === metaEmEdicao) cancelarEdicaoMeta();
-  renderizarMetas();
-  AVISOS.mostrar("Meta excluída.", { tipo: "sucesso" });
 }
 
 /** Aporte rápido: soma um valor ao "valor atual" da meta */
@@ -292,16 +290,15 @@ function salvarOrcamento(evento) {
   AVISOS.mostrar("Orçamento salvo.", { tipo: "sucesso" });
 }
 
-async function excluirOrcamento(id) {
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir este orçamento?", mensagem: "Esta ação não pode ser desfeita.",
-    confirmar: "Excluir", perigo: true,
+function excluirOrcamento(id) {
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.orcamentos],
+    aplicar: () => {
+      salvarLista(STORAGE_CHAVES.orcamentos, lerLista(STORAGE_CHAVES.orcamentos).filter((o) => o.id !== id));
+    },
+    atualizarTela: renderizarOrcamentos,
+    mensagem: "Orçamento excluído.",
   });
-  if (!confirmado) return;
-  const orcamentos = lerLista(STORAGE_CHAVES.orcamentos).filter((o) => o.id !== id);
-  salvarLista(STORAGE_CHAVES.orcamentos, orcamentos);
-  renderizarOrcamentos();
-  AVISOS.mostrar("Orçamento excluído.", { tipo: "sucesso" });
 }
 
 // ---------- Eventos ----------

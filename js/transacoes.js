@@ -184,13 +184,17 @@ function salvarTransacao(evento) {
   AVISOS.mostrar(editando ? "Transação atualizada." : "Transação adicionada.", { tipo: "sucesso" });
 }
 
-/** Exclui uma transação pelo id */
+/** Exclui uma transação pelo id, com aviso para desfazer */
 function excluirTransacao(id) {
-  const transacoes = lerLista(STORAGE_CHAVES.transacoes).filter((t) => t.id !== id);
-  salvarLista(STORAGE_CHAVES.transacoes, transacoes);
-  if (id === idEmEdicao) cancelarEdicao(); // evita editar algo que não existe mais
-  renderizarTabela();
-  AVISOS.mostrar("Transação excluída.", { tipo: "sucesso" });
+  executarComDesfazer({
+    chaves: [STORAGE_CHAVES.transacoes],
+    aplicar: () => {
+      salvarLista(STORAGE_CHAVES.transacoes, lerLista(STORAGE_CHAVES.transacoes).filter((t) => t.id !== id));
+      if (id === idEmEdicao) cancelarEdicao(); // evita editar algo que não existe mais
+    },
+    atualizarTela: renderizarTabela,
+    mensagem: "Transação excluída.",
+  });
 }
 
 /** Define a data de hoje no formulário e o mês atual no filtro */
@@ -206,7 +210,7 @@ form.addEventListener("submit", salvarTransacao);
 botaoCancelar.addEventListener("click", cancelarEdicao);
 filtroMes.addEventListener("change", renderizarTabela);
 
-corpoTabela.addEventListener("click", async (evento) => {
+corpoTabela.addEventListener("click", (evento) => {
   const editar = evento.target.closest(".botao--editar");
   if (editar) {
     iniciarEdicao(editar.dataset.id);
@@ -214,12 +218,7 @@ corpoTabela.addEventListener("click", async (evento) => {
   }
 
   const excluir = evento.target.closest(".botao--excluir");
-  if (!excluir) return;
-  const confirmado = await AVISOS.confirmar({
-    titulo: "Excluir esta transação?", mensagem: "Esta ação não pode ser desfeita.",
-    confirmar: "Excluir", perigo: true,
-  });
-  if (confirmado) excluirTransacao(excluir.dataset.id);
+  if (excluir) excluirTransacao(excluir.dataset.id);
 });
 
 // ---------- Inicialização ----------
