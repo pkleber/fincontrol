@@ -136,7 +136,8 @@ fincontrol/
 │   ├── reset.css
 │   ├── variaveis.css   # tokens de cor/espaço + tema escuro
 │   ├── layout.css      # sidebar e área de conteúdo
-│   └── componentes.css # cards, formulários, botões, barras
+│   ├── componentes.css # cards, formulários, botões, barras
+│   └── dialogos.css    # boas-vindas, tooltips e comemoração de meta
 ├── js/
 │   ├── tema.js         # aplica o tema antes da página renderizar
 │   ├── sidebar.js      # botão de recolher a sidebar + ícones do menu
