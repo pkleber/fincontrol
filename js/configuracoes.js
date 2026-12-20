@@ -58,7 +58,7 @@ function carregarCdiGeral() {
 function salvarCdiGeral() {
   const valor = parseFloat(configCdiGeral.value);
   if (isNaN(valor) || valor < 0) {
-    alert("Informe uma taxa de CDI válida (número maior ou igual a zero).");
+    AVISOS.mostrar("Informe uma taxa de CDI válida (número maior ou igual a zero).", { tipo: "erro" });
     carregarCdiGeral(); // volta ao último valor salvo
     return;
   }
@@ -93,7 +93,7 @@ function adicionarCategoria(evento) {
   const categorias = lerLista(STORAGE_CHAVES.categorias);
   const nome = catNome.value.trim();
   if (!nome) {
-    alert("Informe o nome da categoria.");
+    AVISOS.mostrar("Informe o nome da categoria.", { tipo: "erro" });
     return;
   }
 
@@ -101,7 +101,7 @@ function adicionarCategoria(evento) {
     (c) => c.tipo === catTipo.value && c.nome.toLowerCase() === nome.toLowerCase()
   );
   if (duplicada) {
-    alert("Já existe uma categoria com esse nome para esse tipo.");
+    AVISOS.mostrar("Já existe uma categoria com esse nome para esse tipo.", { tipo: "erro" });
     return;
   }
 
@@ -109,16 +109,20 @@ function adicionarCategoria(evento) {
   salvarLista(STORAGE_CHAVES.categorias, categorias);
   formCategoria.reset();
   renderizarCategorias();
+  AVISOS.mostrar(`Categoria "${nome}" adicionada.`, { tipo: "sucesso" });
 }
 
-function excluirCategoria(id) {
+async function excluirCategoria(id) {
   const transacoes = lerLista(STORAGE_CHAVES.transacoes);
   const vinculadas = transacoes.filter((t) => t.categoriaId === id).length;
 
   const mensagem = vinculadas > 0
     ? `${vinculadas} transação(ões) usam esta categoria e ficarão "sem categoria". Excluir mesmo assim?`
-    : "Excluir esta categoria?";
-  if (!confirm(mensagem)) return;
+    : "Esta ação não pode ser desfeita.";
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir esta categoria?", mensagem, confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
 
   // Desvincula as transações (não as apaga — histórico preservado)
   transacoes.forEach((t) => { if (t.categoriaId === id) t.categoriaId = null; });
@@ -130,12 +134,13 @@ function excluirCategoria(id) {
   const categorias = lerLista(STORAGE_CHAVES.categorias).filter((c) => c.id !== id);
   salvarLista(STORAGE_CHAVES.categorias, categorias);
   renderizarCategorias();
+  AVISOS.mostrar("Categoria excluída.", { tipo: "sucesso" });
 }
 
 // ---------- Backup ----------
 
 /** Exporta todos os dados do app em um único arquivo JSON */
-function exportarBackup() {
+async function exportarBackup() {
   const backup = { app: "FinControl", versao: 1, geradoEm: new Date().toISOString() };
 
   const corrompidas = [];
@@ -152,10 +157,12 @@ function exportarBackup() {
 
   // Não gera um backup incompleto sem avisar
   if (corrompidas.length > 0) {
-    const continuar = confirm(
-      `Não foi possível ler: ${corrompidas.join(", ")} (dados corrompidos).\n` +
-      "Exportar o backup sem essas partes?"
-    );
+    const continuar = await AVISOS.confirmar({
+      titulo: "Backup incompleto",
+      mensagem: `Não foi possível ler: ${corrompidas.join(", ")} (dados corrompidos). ` +
+        "Exportar o backup sem essas partes?",
+      confirmar: "Exportar assim mesmo",
+    });
     if (!continuar) return;
   }
 
@@ -163,6 +170,7 @@ function exportarBackup() {
     type: "application/json",
   });
   baixarArquivo(blob, `fincontrol_backup_${hojeISO()}.json`);
+  AVISOS.mostrar("Backup gerado. Guarde o arquivo em local seguro.", { tipo: "sucesso" });
 }
 
 /**
@@ -184,18 +192,18 @@ function importarBackup(evento) {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;
   if (arquivo.size > BACKUP_MAX_BYTES) {
-    alert("Arquivo grande demais para ser um backup do FinControl (máximo 5 MB).");
+    AVISOS.mostrar("Arquivo grande demais para ser um backup do FinControl (máximo 5 MB).", { tipo: "erro" });
     evento.target.value = "";
     return;
   }
 
   const leitor = new FileReader();
-  leitor.onload = () => {
+  leitor.onload = async () => {
     let backup;
     try {
       backup = JSON.parse(leitor.result);
     } catch {
-      alert("Arquivo inválido: não foi possível ler o JSON.");
+      AVISOS.mostrar("Arquivo inválido: não foi possível ler o JSON.", { tipo: "erro" });
       return;
     }
 
@@ -204,14 +212,17 @@ function importarBackup(evento) {
     if (problemas.length > 0) {
       const lista = problemas.slice(0, 5).join("\n• ");
       const mais = problemas.length > 5 ? `\n…e mais ${problemas.length - 5} problema(s).` : "";
-      alert(`Backup recusado — nada foi alterado.\n\n• ${lista}${mais}`);
+      AVISOS.mostrar(`Backup recusado — nada foi alterado.\n• ${lista}${mais}`, { tipo: "erro" });
       return;
     }
 
-    const mensagem =
-      "Importar este backup?\n\nTODOS os dados atuais serão SUBSTITUÍDOS. " +
-      "O que não estiver no arquivo (ex.: metas e caixinhas, em backups antigos) será apagado.";
-    if (!confirm(mensagem)) return;
+    const confirmado = await AVISOS.confirmar({
+      titulo: "Importar este backup?",
+      mensagem: "TODOS os dados atuais serão SUBSTITUÍDOS. " +
+        "O que não estiver no arquivo (ex.: metas e caixinhas, em backups antigos) será apagado.",
+      confirmar: "Substituir meus dados", perigo: true,
+    });
+    if (!confirmado) return;
 
     // Cópia dos dados atuais: se a gravação falhar no meio, nada se perde
     const copiaAtual = Object.values(STORAGE_CHAVES).map((chave) => [chave, localStorage.getItem(chave)]);
@@ -225,31 +236,30 @@ function importarBackup(evento) {
     } catch (erro) {
       restaurarCopia(copiaAtual);
       console.error("FinControl: falha ao importar o backup", erro);
-      alert("A importação falhou e foi desfeita: seus dados anteriores foram mantidos.");
+      AVISOS.mostrar("A importação falhou e foi desfeita: seus dados anteriores foram mantidos.", { tipo: "erro" });
       return;
     }
 
-    alert("Backup restaurado com sucesso!");
+    AVISOS.agendar("Backup restaurado com sucesso!"); // aparece depois do reload
     location.reload();
   };
-  leitor.onerror = () => alert("Não foi possível ler o arquivo selecionado.");
+  leitor.onerror = () => AVISOS.mostrar("Não foi possível ler o arquivo selecionado.", { tipo: "erro" });
   leitor.readAsText(arquivo);
   evento.target.value = ""; // permite importar o mesmo arquivo de novo
 }
 
 // ---------- Zona de perigo ----------
 
-function limparTudo() {
-  if (!confirm("Apagar TODOS os dados da sua conta no FinControl? Esta ação não tem volta.")) return;
-
-  const confirmacao = prompt('Para confirmar, digite APAGAR (em maiúsculas):');
-  if (confirmacao !== "APAGAR") {
-    alert("Ação cancelada.");
-    return;
-  }
+async function limparTudo() {
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Apagar todos os dados?",
+    mensagem: "Isso apaga TODOS os dados da sua conta no FinControl. Esta ação não tem volta.",
+    confirmar: "Apagar tudo", perigo: true, exigirTexto: "APAGAR",
+  });
+  if (!confirmado) return;
 
   Object.values(STORAGE_CHAVES).forEach((chave) => localStorage.removeItem(chave));
-  alert("Todos os dados foram apagados.");
+  AVISOS.agendar("Todos os dados foram apagados."); // aparece depois do reload
   location.reload();
 }
 

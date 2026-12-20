@@ -45,7 +45,7 @@ function cdiAnual() {
 function salvarCdi() {
   const valor = parseFloat(configCdi.value);
   if (isNaN(valor) || valor < 0) {
-    alert("Informe uma taxa de CDI válida (número maior ou igual a zero).");
+    AVISOS.mostrar("Informe uma taxa de CDI válida (número maior ou igual a zero).", { tipo: "erro" });
     configCdi.value = cdiAnual();
     return;
   }
@@ -194,7 +194,7 @@ function salvarCaixinha(evento) {
   };
 
   if (!dados.nome || !(dados.valorAplicado > 0) || !(dados.percentualCDI > 0) || !dados.dataAplicacao) {
-    alert("Preencha nome, valor inicial, % do CDI (maiores que zero) e a data da aplicação.");
+    AVISOS.mostrar("Preencha nome, valor inicial, % do CDI (maiores que zero) e a data da aplicação.", { tipo: "erro" });
     return;
   }
 
@@ -203,9 +203,11 @@ function salvarCaixinha(evento) {
     ? caixinhas.map((c) => (c.id === caixinhaEmEdicao ? { ...c, ...dados } : c)) // preserva aportes
     : [...caixinhas, { id: gerarId(), ...dados, aportes: [] }];
 
+  const editando = Boolean(caixinhaEmEdicao);
   salvarLista(STORAGE_CHAVES.caixinhas, atualizadas);
   cancelarEdicaoCaixinha();
   renderizar();
+  AVISOS.mostrar(editando ? "Caixinha atualizada." : "Caixinha criada.", { tipo: "sucesso" });
 }
 
 function iniciarEdicaoCaixinha(id) {
@@ -231,22 +233,28 @@ function cancelarEdicaoCaixinha() {
   cxCancelar.hidden = true;
 }
 
-function excluirCaixinha(id) {
-  if (!confirm("Excluir esta caixinha e todos os aportes dela?")) return;
+async function excluirCaixinha(id) {
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir esta caixinha?",
+    mensagem: "Todos os aportes dela também serão excluídos. Esta ação não pode ser desfeita.",
+    confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
 
   const caixinhas = lerLista(STORAGE_CHAVES.caixinhas).filter((c) => c.id !== id);
   salvarLista(STORAGE_CHAVES.caixinhas, caixinhas);
   if (id === caixinhaEmEdicao) cancelarEdicaoCaixinha();
   renderizar();
+  AVISOS.mostrar("Caixinha excluída.", { tipo: "sucesso" });
 }
 
 /** Registra um aporte com a data de hoje */
-function aportarCaixinha(id) {
+async function aportarCaixinha(id) {
   const caixinhas = lerLista(STORAGE_CHAVES.caixinhas);
   const caixinha = caixinhas.find((c) => c.id === id);
   if (!caixinha) return;
 
-  const valor = pedirValor(`Valor do aporte em "${caixinha.nome}" (R$):`);
+  const valor = await pedirValor(`Valor do aporte em "${caixinha.nome}":`);
   if (valor === null) return;
 
   const aporte = { data: hojeISO(), valor };
@@ -255,6 +263,7 @@ function aportarCaixinha(id) {
   );
   salvarLista(STORAGE_CHAVES.caixinhas, atualizadas);
   renderizar();
+  AVISOS.mostrar(`Aporte de ${formatarMoeda(valor)} registrado.`, { tipo: "sucesso" });
 }
 
 // ---------- Eventos ----------

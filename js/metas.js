@@ -134,7 +134,7 @@ function salvarMeta(evento) {
   };
 
   if (!dados.nome || !(dados.valorAlvo > 0) || !(dados.valorAtual >= 0) || !dados.prazo) {
-    alert("Preencha nome, valor alvo (maior que zero), valor atual e prazo.");
+    AVISOS.mostrar("Preencha nome, valor alvo (maior que zero), valor atual e prazo.", { tipo: "erro" });
     return;
   }
 
@@ -144,9 +144,11 @@ function salvarMeta(evento) {
     ? metas.map((m) => (m.id === metaEmEdicao ? { ...m, ...dados } : m))
     : [...metas, { id: gerarId(), ...dados }];
 
+  const editando = Boolean(metaEmEdicao);
   salvarLista(STORAGE_CHAVES.metas, atualizadas);
   cancelarEdicaoMeta();
   renderizarMetas();
+  AVISOS.mostrar(editando ? "Meta atualizada." : "Meta adicionada.", { tipo: "sucesso" });
 
   // Só comemora a virada: a meta editada acabou de ser atingida
   if (anterior && !metaAtingida(anterior) && metaAtingida(dados)) {
@@ -176,28 +178,34 @@ function cancelarEdicaoMeta() {
   metaCancelar.hidden = true;
 }
 
-function excluirMeta(id) {
-  if (!confirm("Excluir esta meta?")) return;
+async function excluirMeta(id) {
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir esta meta?", mensagem: "Esta ação não pode ser desfeita.",
+    confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
 
   const metas = lerLista(STORAGE_CHAVES.metas).filter((m) => m.id !== id);
   salvarLista(STORAGE_CHAVES.metas, metas);
   if (id === metaEmEdicao) cancelarEdicaoMeta();
   renderizarMetas();
+  AVISOS.mostrar("Meta excluída.", { tipo: "sucesso" });
 }
 
 /** Aporte rápido: soma um valor ao "valor atual" da meta */
-function aportarMeta(id) {
+async function aportarMeta(id) {
   const metas = lerLista(STORAGE_CHAVES.metas);
   const meta = metas.find((m) => m.id === id);
   if (!meta) return;
 
-  const valor = pedirValor(`Quanto você guardou para "${meta.nome}"? (R$)`);
+  const valor = await pedirValor(`Quanto você guardou para "${meta.nome}"?`);
   if (valor === null) return;
 
   const atualizada = { ...meta, valorAtual: Math.round((meta.valorAtual + valor) * 100) / 100 };
   const atualizadas = metas.map((m) => (m.id === id ? atualizada : m));
   salvarLista(STORAGE_CHAVES.metas, atualizadas);
   renderizarMetas();
+  AVISOS.mostrar(`Aporte de ${formatarMoeda(valor)} registrado.`, { tipo: "sucesso" });
 
   if (!metaAtingida(meta) && metaAtingida(atualizada)) celebrarMeta(atualizada);
 }
@@ -264,7 +272,7 @@ function salvarOrcamento(evento) {
   };
 
   if (!dados.categoriaId || !dados.mes || !(dados.limite > 0)) {
-    alert("Escolha a categoria, o mês e um limite maior que zero.");
+    AVISOS.mostrar("Escolha a categoria, o mês e um limite maior que zero.", { tipo: "erro" });
     return;
   }
 
@@ -281,13 +289,19 @@ function salvarOrcamento(evento) {
   orcLimite.value = "";
   orcFiltroMes.value = dados.mes; // mostra o mês que acabou de ser editado
   renderizarOrcamentos();
+  AVISOS.mostrar("Orçamento salvo.", { tipo: "sucesso" });
 }
 
-function excluirOrcamento(id) {
-  if (!confirm("Excluir este orçamento?")) return;
+async function excluirOrcamento(id) {
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir este orçamento?", mensagem: "Esta ação não pode ser desfeita.",
+    confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
   const orcamentos = lerLista(STORAGE_CHAVES.orcamentos).filter((o) => o.id !== id);
   salvarLista(STORAGE_CHAVES.orcamentos, orcamentos);
   renderizarOrcamentos();
+  AVISOS.mostrar("Orçamento excluído.", { tipo: "sucesso" });
 }
 
 // ---------- Eventos ----------

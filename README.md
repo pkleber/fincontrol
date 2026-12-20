@@ -145,6 +145,9 @@ fincontrol/
 │   ├── utils.js        # moeda, datas locais, escape de HTML, downloads
 │   ├── validacao.js    # confere o backup antes de importar
 │   ├── categorias.js
+│   ├── avisos.js       # avisos na tela e diálogos (no lugar de alert/confirm/prompt)
+│   ├── transacao-dados.js   # regra única para validar/montar uma transação
+│   ├── transacao-rapida.js  # lançamento rápido do Dashboard (botão ou tecla N)
 │   ├── graficos.js     # Chart.js com as cores do tema
 │   ├── relatorio-detalhes.js # cálculos do detalhamento mensal
 │   └── <página>.js     # um script por tela

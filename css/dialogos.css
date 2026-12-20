@@ -2,7 +2,9 @@
    Boas-vindas — diálogo do primeiro acesso (js/boas-vindas.js)
    ========================================================= */
 .boas-vindas,
-.celebracao {
+.celebracao,
+.rapida,
+.dialogo {
   width: min(560px, calc(100% - 2 * var(--esp-2)));
   max-height: calc(100% - 2 * var(--esp-2));
   margin: auto;
@@ -16,12 +18,16 @@
 }
 
 .boas-vindas[open],
-.celebracao[open] {
+.celebracao[open],
+.rapida[open],
+.dialogo[open] {
   animation: boas-vindas-entrada 0.35s var(--curva);
 }
 
 .boas-vindas::backdrop,
-.celebracao::backdrop {
+.celebracao::backdrop,
+.rapida::backdrop,
+.dialogo::backdrop {
   background-color: rgba(10, 54, 65, 0.55);
   backdrop-filter: blur(3px);
 }
@@ -288,4 +294,261 @@
   0%   { transform: scale(0.4) rotate(-15deg); opacity: 0; }
   60%  { transform: scale(1.15) rotate(8deg); opacity: 1; }
   100% { transform: none; }
+}
+
+/* =========================================================
+   Avisos na tela (js/avisos.js): toasts e diálogos de confirmação
+   ========================================================= */
+.avisos {
+  /* Popover manual: zera o estilo padrão e ancora no canto da tela */
+  position: fixed;
+  inset: auto var(--esp-2) var(--esp-2) auto;
+  width: min(380px, calc(100% - 2 * var(--esp-2)));
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-1);
+  pointer-events: none; /* só os avisos recebem clique */
+}
+
+.avisos:not(:popover-open):empty {
+  display: none;
+}
+
+.aviso {
+  --aviso-cor: var(--cor-primaria);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--esp-1);
+  padding: var(--esp-1) var(--esp-2);
+  border-radius: var(--raio);
+  border-left: 5px solid var(--aviso-cor);
+  background-color: var(--cor-superficie);
+  color: var(--cor-texto);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+  pointer-events: auto;
+  animation: aviso-entrada 0.3s var(--curva);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.aviso--sucesso { --aviso-cor: var(--cor-receita); }
+.aviso--erro { --aviso-cor: var(--cor-despesa); }
+
+.aviso--saindo {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+.aviso__icone {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  margin-top: 1px;
+  border-radius: 50%;
+  background-color: var(--aviso-cor);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.aviso__texto {
+  flex: 1;
+  white-space: pre-line; /* respeita as quebras de linha das listas de erro */
+  overflow-wrap: anywhere;
+}
+
+.aviso__fechar {
+  flex: none;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+}
+
+.aviso__fechar:hover {
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+}
+
+@keyframes aviso-entrada {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+.dialogo {
+  width: min(440px, calc(100% - 2 * var(--esp-2)));
+}
+
+.dialogo__caixa,
+.rapida__caixa {
+  display: flex;
+  flex-direction: column;
+  gap: var(--esp-2);
+  padding: var(--esp-3);
+  border-top: 6px solid var(--cor-primaria);
+}
+
+.dialogo__titulo,
+.rapida__caixa h2 {
+  font-family: var(--fonte-titulo);
+  font-size: 1.3rem;
+  line-height: 1.25;
+}
+
+.dialogo__texto {
+  color: var(--cor-texto-suave);
+  white-space: pre-line;
+}
+
+.dialogo__rotulo {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+.dialogo__erro,
+.rapida__erro {
+  min-height: 1.2em;
+  color: var(--semaforo-vermelho-texto);
+  font-size: 0.9rem;
+}
+
+.dialogo__acoes,
+.rapida__acoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--esp-1);
+}
+
+.botao--perigo {
+  background-color: var(--cor-despesa);
+}
+
+.botao--perigo:hover {
+  background-color: var(--cor-despesa-escura);
+}
+
+.botao:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* =========================================================
+   Lançamento rápido (js/transacao-rapida.js)
+   ========================================================= */
+.rapida__campos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* minmax(0): campos não alargam a coluna */
+  gap: var(--esp-2);
+}
+
+.rapida__caixa {
+  min-width: 0;
+}
+
+.rapida input:not([type="radio"]),
+.rapida select {
+  width: 100%;
+  min-width: 0;
+}
+
+.rapida__campos .formulario__grupo--largo {
+  grid-column: 1 / -1;
+}
+
+.rapida label {
+  font-size: 0.85rem;
+  color: var(--cor-texto-suave);
+}
+
+/* Despesa / Receita: dois botões de rádio lado a lado */
+.rapida__tipo {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--esp-1);
+  padding: 4px;
+  border-radius: var(--raio);
+  background-color: var(--cor-fundo);
+}
+
+.rapida__opcao input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.rapida__opcao span {
+  display: block;
+  padding: var(--esp-1);
+  border-radius: calc(var(--raio) - 3px);
+  text-align: center;
+  font-weight: 600;
+  color: var(--cor-texto-suave);
+  cursor: pointer;
+  transition: background-color var(--duracao) var(--curva), color var(--duracao) var(--curva);
+}
+
+.rapida__opcao--despesa input:checked + span {
+  background-color: var(--cor-despesa);
+  color: #ffffff;
+}
+
+.rapida__opcao--receita input:checked + span {
+  background-color: var(--cor-receita);
+  color: #ffffff;
+}
+
+.rapida__opcao input:focus-visible + span {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+.rapida__valor {
+  font-size: 1.4rem;
+  font-weight: 600;
+}
+
+.conteudo__acoes {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--esp-2);
+}
+
+.botao__atalho {
+  margin-left: var(--esp-1);
+  padding: 0 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  font-size: 0.75rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  .avisos {
+    inset: auto var(--esp-1) var(--esp-1) var(--esp-1);
+    width: auto;
+  }
+
+  .rapida__campos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .botao__atalho {
+    display: none; /* no celular não há teclado de atalhos */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso,
+  .rapida__opcao span {
+    animation: none;
+    transition: none;
+  }
 }

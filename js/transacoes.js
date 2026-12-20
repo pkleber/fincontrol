@@ -147,21 +147,17 @@ function cancelarEdicao() {
 function salvarTransacao(evento) {
   evento.preventDefault();
 
-  const [tipoPagamento, idPagamento] = campoPagamento.value.split(":");
-
-  const dados = {
+  // "required" aceita "   "; a regra compartilhada confere depois do trim
+  const { dados, erro } = montarDadosTransacao({
     tipo: campoTipo.value,
-    descricao: campoDescricao.value.trim(),
+    descricao: campoDescricao.value,
     valor: parseFloat(campoValor.value),
     data: campoData.value,
-    categoriaId: campoCategoria.value || null, // sem categorias do tipo → null, não ""
-    contaId: tipoPagamento === "conta" ? idPagamento : null,
-    cartaoId: tipoPagamento === "cartao" ? idPagamento : null,
-  };
-
-  // "required" aceita "   "; depois do trim viraria descrição vazia
-  if (!dados.descricao || !(dados.valor > 0) || !dados.data) {
-    alert("Preencha descrição, valor (maior que zero) e data.");
+    categoriaId: campoCategoria.value,
+    pagamento: campoPagamento.value,
+  });
+  if (erro) {
+    AVISOS.mostrar(erro, { tipo: "erro" });
     return;
   }
 
@@ -181,9 +177,11 @@ function salvarTransacao(evento) {
     });
   }
 
+  const editando = Boolean(idEmEdicao);
   salvarLista(STORAGE_CHAVES.transacoes, transacoes);
   cancelarEdicao(); // limpa o formulário e volta ao modo padrão
   renderizarTabela();
+  AVISOS.mostrar(editando ? "Transação atualizada." : "Transação adicionada.", { tipo: "sucesso" });
 }
 
 /** Exclui uma transação pelo id */
@@ -192,6 +190,7 @@ function excluirTransacao(id) {
   salvarLista(STORAGE_CHAVES.transacoes, transacoes);
   if (id === idEmEdicao) cancelarEdicao(); // evita editar algo que não existe mais
   renderizarTabela();
+  AVISOS.mostrar("Transação excluída.", { tipo: "sucesso" });
 }
 
 /** Define a data de hoje no formulário e o mês atual no filtro */
@@ -207,7 +206,7 @@ form.addEventListener("submit", salvarTransacao);
 botaoCancelar.addEventListener("click", cancelarEdicao);
 filtroMes.addEventListener("change", renderizarTabela);
 
-corpoTabela.addEventListener("click", (evento) => {
+corpoTabela.addEventListener("click", async (evento) => {
   const editar = evento.target.closest(".botao--editar");
   if (editar) {
     iniciarEdicao(editar.dataset.id);
@@ -215,9 +214,12 @@ corpoTabela.addEventListener("click", (evento) => {
   }
 
   const excluir = evento.target.closest(".botao--excluir");
-  if (excluir && confirm("Excluir esta transação?")) {
-    excluirTransacao(excluir.dataset.id);
-  }
+  if (!excluir) return;
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir esta transação?", mensagem: "Esta ação não pode ser desfeita.",
+    confirmar: "Excluir", perigo: true,
+  });
+  if (confirmado) excluirTransacao(excluir.dataset.id);
 });
 
 // ---------- Inicialização ----------

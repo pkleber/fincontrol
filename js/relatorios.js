@@ -51,7 +51,7 @@ function atualizarRelatorios() {
 
   // Confere o tamanho ANTES de gerar a lista de meses (que travaria a aba)
   if (quantidadeDeMeses(periodoInicio.value, periodoFim.value) > MAX_MESES_RELATORIO) {
-    alert(`Escolha um período de até ${MAX_MESES_RELATORIO / 12} anos.`);
+    AVISOS.mostrar(`Escolha um período de até ${MAX_MESES_RELATORIO / 12} anos.`, { tipo: "erro" });
     mostrarSemPeriodo();
     return;
   }
@@ -223,7 +223,7 @@ function celulaCSV(texto) {
 
 function exportarCSV() {
   if (!periodoInicio.value || !periodoFim.value) {
-    alert("Escolha o mês inicial e o final do período.");
+    AVISOS.mostrar("Escolha o mês inicial e o final do período.", { tipo: "erro" });
     return;
   }
 
@@ -231,7 +231,7 @@ function exportarCSV() {
     .sort((a, b) => a.data.localeCompare(b.data));
 
   if (transacoes.length === 0) {
-    alert("Nenhuma transação no período para exportar.");
+    AVISOS.mostrar("Nenhuma transação no período para exportar.", { tipo: "info" });
     return;
   }
 

@@ -40,9 +40,10 @@ function gravar(chave, valor) {
     localStorage.setItem(chave, JSON.stringify(valor));
   } catch (erro) {
     console.error(`FinControl: falha ao salvar "${chave}"`, erro);
-    alert(
-      "Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado.\n" +
-      "Exporte um backup em Configurações e libere espaço."
+    AVISOS.mostrar(
+      "Não foi possível salvar: o armazenamento do navegador está cheio ou bloqueado. " +
+      "Exporte um backup em Configurações e libere espaço.",
+      { tipo: "erro" }
     );
     throw erro;
   }

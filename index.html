@@ -41,7 +41,13 @@
             <p class="conteudo__saudacao" id="saudacao"><!-- preenchido via JS --></p>
             <h2>Dashboard</h2>
           </div>
-          <p class="conteudo__mes" id="mes-atual"><!-- preenchido via JS --></p>
+          <div class="conteudo__acoes">
+            <p class="conteudo__mes" id="mes-atual"><!-- preenchido via JS --></p>
+            <button type="button" class="botao" id="botao-nova-transacao"
+                    aria-keyshortcuts="N">
+              + Nova transação<kbd class="botao__atalho" aria-hidden="true">N</kbd>
+            </button>
+          </div>
         </header>
 
         <!-- Resumo do mês -->
@@ -122,6 +128,50 @@
       </main>
     </div>
 
+    <!-- Lançamento rápido: botão "+ Nova transação" ou tecla N (js/transacao-rapida.js) -->
+    <dialog id="transacao-rapida" class="rapida" aria-labelledby="rapida-titulo">
+      <form id="form-rapida" class="rapida__caixa" novalidate>
+        <h2 id="rapida-titulo">Nova transação</h2>
+
+        <div class="rapida__tipo" role="radiogroup" aria-label="Tipo da transação">
+          <label class="rapida__opcao rapida__opcao--despesa">
+            <input type="radio" name="tipo" value="despesa" checked /><span>Despesa</span>
+          </label>
+          <label class="rapida__opcao rapida__opcao--receita">
+            <input type="radio" name="tipo" value="receita" /><span>Receita</span>
+          </label>
+        </div>
+
+        <div class="rapida__campos">
+          <div class="formulario__grupo formulario__grupo--largo">
+            <label for="rapida-valor">Valor (R$)</label>
+            <input type="number" id="rapida-valor" class="rapida__valor" inputmode="decimal"
+                   min="0.01" step="0.01" placeholder="0,00" required />
+          </div>
+          <div class="formulario__grupo formulario__grupo--largo">
+            <label for="rapida-descricao">Descrição</label>
+            <input type="text" id="rapida-descricao" maxlength="500"
+                   placeholder="Ex.: Supermercado" autocomplete="off" required />
+          </div>
+          <div class="formulario__grupo">
+            <label for="rapida-categoria">Categoria</label>
+            <select id="rapida-categoria"></select>
+          </div>
+          <div class="formulario__grupo">
+            <label for="rapida-data">Data</label>
+            <input type="date" id="rapida-data" required />
+          </div>
+        </div>
+
+        <p class="rapida__erro" id="rapida-erro" role="alert"></p>
+
+        <div class="rapida__acoes">
+          <button type="button" class="botao botao--secundario" id="rapida-cancelar">Cancelar</button>
+          <button type="submit" class="botao">Salvar</button>
+        </div>
+      </form>
+    </dialog>
+
     <!-- Boas-vindas: aparece só no primeiro acesso (js/boas-vindas.js) -->
     <dialog id="boas-vindas" class="boas-vindas" aria-labelledby="boas-vindas-titulo">
       <form method="dialog" class="boas-vindas__caixa">
@@ -168,11 +218,14 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"
             integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG"
             crossorigin="anonymous"></script>
+    <script src="js/avisos.js"></script>
     <script src="js/utils.js"></script>
     <script src="js/storage.js"></script>
     <script src="js/categorias.js"></script>
+    <script src="js/transacao-dados.js"></script>
     <script src="js/graficos.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/transacao-rapida.js"></script>
     <script src="js/boas-vindas.js"></script>
   </body>
 </html>

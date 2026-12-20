@@ -224,7 +224,7 @@ function salvarConta(evento) {
   };
 
   if (!dados.nome || !Number.isFinite(dados.saldoInicial)) {
-    alert("Preencha o nome da conta e um saldo inicial válido.");
+    AVISOS.mostrar("Preencha o nome da conta e um saldo inicial válido.", { tipo: "erro" });
     return;
   }
 
@@ -237,10 +237,12 @@ function salvarConta(evento) {
     contas.push({ id: gerarId(), ...dados });
   }
 
+  const editando = Boolean(contaEmEdicao);
   salvarLista(STORAGE_CHAVES.contas, contas);
   cancelarEdicaoConta();
   renderizarContas();
   renderizarCartoes(); // nomes de conta aparecem nos cartões
+  AVISOS.mostrar(editando ? "Conta atualizada." : "Conta adicionada.", { tipo: "sucesso" });
 }
 
 function iniciarEdicaoConta(id) {
@@ -264,14 +266,17 @@ function cancelarEdicaoConta() {
   contaCancelar.hidden = true;
 }
 
-function excluirConta(id) {
+async function excluirConta(id) {
   const transacoes = lerLista(STORAGE_CHAVES.transacoes);
   const vinculadas = transacoes.filter((t) => t.contaId === id).length;
 
   const mensagem = vinculadas > 0
     ? `Esta conta tem ${vinculadas} transação(ões) vinculada(s), que ficarão sem conta. Excluir mesmo assim?`
-    : "Excluir esta conta?";
-  if (!confirm(mensagem)) return;
+    : "Esta ação não pode ser desfeita.";
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir esta conta?", mensagem, confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
 
   // Desvincula as transações e os cartões antes de excluir
   transacoes.forEach((t) => { if (t.contaId === id) t.contaId = null; });
@@ -287,6 +292,7 @@ function excluirConta(id) {
   if (id === contaEmEdicao) cancelarEdicaoConta();
   renderizarContas();
   renderizarCartoes();
+  AVISOS.mostrar("Conta excluída.", { tipo: "sucesso" });
 }
 
 // ---------- CRUD: cartões ----------
@@ -305,7 +311,7 @@ function salvarCartao(evento) {
   const diaValido = (dia) => Number.isInteger(dia) && dia >= 1 && dia <= 31;
   if (!dados.nome || !(dados.limite >= 0) ||
       !diaValido(dados.diaFechamento) || !diaValido(dados.diaVencimento)) {
-    alert("Preencha nome, limite (zero ou mais) e dias de fechamento/vencimento entre 1 e 31.");
+    AVISOS.mostrar("Preencha nome, limite (zero ou mais) e dias de fechamento/vencimento entre 1 e 31.", { tipo: "erro" });
     return;
   }
 
@@ -318,9 +324,11 @@ function salvarCartao(evento) {
     cartoes.push({ id: gerarId(), ...dados });
   }
 
+  const editando = Boolean(cartaoEmEdicao);
   salvarLista(STORAGE_CHAVES.cartoes, cartoes);
   cancelarEdicaoCartao();
   renderizarCartoes();
+  AVISOS.mostrar(editando ? "Cartão atualizado." : "Cartão adicionado.", { tipo: "sucesso" });
 }
 
 function iniciarEdicaoCartao(id) {
@@ -345,14 +353,17 @@ function cancelarEdicaoCartao() {
   cartaoCancelar.hidden = true;
 }
 
-function excluirCartao(id) {
+async function excluirCartao(id) {
   const transacoes = lerLista(STORAGE_CHAVES.transacoes);
   const vinculadas = transacoes.filter((t) => t.cartaoId === id).length;
 
   const mensagem = vinculadas > 0
     ? `Este cartão tem ${vinculadas} transação(ões) vinculada(s), que ficarão sem cartão. Excluir mesmo assim?`
-    : "Excluir este cartão?";
-  if (!confirm(mensagem)) return;
+    : "Esta ação não pode ser desfeita.";
+  const confirmado = await AVISOS.confirmar({
+    titulo: "Excluir este cartão?", mensagem, confirmar: "Excluir", perigo: true,
+  });
+  if (!confirmado) return;
 
   transacoes.forEach((t) => { if (t.cartaoId === id) t.cartaoId = null; });
   salvarLista(STORAGE_CHAVES.transacoes, transacoes);
@@ -362,6 +373,7 @@ function excluirCartao(id) {
 
   if (id === cartaoEmEdicao) cancelarEdicaoCartao();
   renderizarCartoes();
+  AVISOS.mostrar("Cartão excluído.", { tipo: "sucesso" });
 }
 
 // ---------- Eventos ----------

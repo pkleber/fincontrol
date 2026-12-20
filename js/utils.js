@@ -78,16 +78,24 @@ function baixarArquivo(blob, nomeArquivo) {
   setTimeout(() => URL.revokeObjectURL(url), ATRASO_LIBERAR_DOWNLOAD_MS);
 }
 
-/** Pede um valor positivo via prompt. Retorna o número ou null se cancelado/inválido. */
-function pedirValor(mensagem) {
-  const resposta = prompt(mensagem);
-  if (resposta === null) return null; // cancelou
-  const valor = converterValor(resposta);
-  if (isNaN(valor) || valor <= 0) {
-    alert("Valor inválido. Use números, ex.: 150 ou 150,50.");
-    return null;
-  }
-  return valor;
+/**
+ * Pede um valor positivo num diálogo. Retorna uma Promise com o número,
+ * ou null se o usuário cancelar. Valor inválido mostra o erro no diálogo.
+ * Requer: avisos.js.
+ */
+async function pedirValor(mensagem) {
+  const resposta = await AVISOS.pedir({
+    titulo: "Informe o valor",
+    mensagem,
+    rotulo: "Valor (R$)",
+    placeholder: "150,00",
+    inputmode: "decimal",
+    validar: (texto) => {
+      const valor = converterValor(texto);
+      return isNaN(valor) || valor <= 0 ? "Valor inválido. Use números, ex.: 150 ou 150,50." : null;
+    },
+  });
+  return resposta === null ? null : converterValor(resposta);
 }
 
 /** Tamanho máximo do nome do usuário (saudação do Dashboard) */
