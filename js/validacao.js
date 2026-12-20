@@ -15,7 +15,10 @@ const validarBackup = (() => {
   const TEMAS = ["claro", "escuro", "sistema"];
 
   // ---------- Regras simples, reaproveitadas pelos esquemas ----------
-  const texto = (v) => typeof v === "string" && v.trim() !== "";
+  // Nomes e descrições são texto livre: o limite impede um arquivo adulterado
+  // de encher o localStorage com um único campo gigante.
+  const TEXTO_MAX = 500;
+  const texto = (v) => typeof v === "string" && v.trim() !== "" && v.length <= TEXTO_MAX;
   const numero = (v) => typeof v === "number" && Number.isFinite(v);
   const positivo = (v) => numero(v) && v > 0;
   const naoNegativo = (v) => numero(v) && v >= 0;
