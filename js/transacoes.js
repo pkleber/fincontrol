@@ -12,6 +12,8 @@ const campoData = document.getElementById("campo-data");
 const campoCategoria = document.getElementById("campo-categoria");
 const corpoTabela = document.getElementById("corpo-tabela");
 const tabelaVazia = document.getElementById("tabela-vazia");
+const tabelaVaziaTitulo = document.getElementById("tabela-vazia-titulo");
+const tabelaVaziaTexto = document.getElementById("tabela-vazia-texto");
 const filtroMes = document.getElementById("filtro-mes");
 const campoPagamento = document.getElementById("campo-pagamento");
 const botaoSalvar = document.getElementById("botao-salvar");
@@ -79,15 +81,27 @@ function nomeMeioPagamento(t) {
   return "—";
 }
 
+/** Texto do estado vazio: nunca registrou nada, ou só não há nada neste mês */
+function descreverTabelaVazia(nuncaRegistrou) {
+  tabelaVaziaTitulo.textContent = nuncaRegistrou
+    ? "Nenhuma transação ainda"
+    : "Nenhuma transação neste mês";
+  tabelaVaziaTexto.textContent = nuncaRegistrou
+    ? "Preencha o formulário acima para registrar sua primeira receita ou despesa."
+    : "Escolha outro mês no filtro ao lado ou adicione uma transação neste mês.";
+}
+
 /** Renderiza a tabela com as transações do mês selecionado */
 function renderizarTabela() {
   const mes = filtroMes.value; // formato "2026-07"
-  const transacoes = lerLista(STORAGE_CHAVES.transacoes)
+  const todas = lerLista(STORAGE_CHAVES.transacoes);
+  const transacoes = todas
     .filter((t) => t.data.startsWith(mes))
     .sort((a, b) => b.data.localeCompare(a.data));
 
   corpoTabela.innerHTML = "";
   tabelaVazia.hidden = transacoes.length > 0;
+  if (transacoes.length === 0) descreverTabelaVazia(todas.length === 0);
 
   transacoes.forEach((t) => {
     const linha = document.createElement("tr");

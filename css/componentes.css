@@ -685,3 +685,63 @@ select:user-invalid {
 .botao--perigo:hover {
   background-color: var(--cor-despesa-escura);
 }
+
+/* =========================================================
+   Estados vazios — ensinam o próximo passo (js/vazio.js)
+   ========================================================= */
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--esp-1);
+  padding: var(--esp-3) var(--esp-2);
+  border: 1px dashed var(--cor-borda);
+  border-radius: var(--raio);
+  text-align: center;
+  list-style: none;
+}
+
+.vazio[hidden] {
+  display: none; /* o display:flex acima venceria o atributo hidden */
+}
+
+/* Em seções soltas (Contas, Metas…) o quadro não pode colar no painel seguinte */
+section:not(.painel) > .vazio {
+  margin-bottom: var(--esp-3);
+}
+
+.vazio__icone {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.vazio__titulo {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  color: var(--cor-texto);
+}
+
+.vazio__texto {
+  max-width: 46ch;
+  color: var(--cor-texto-suave);
+}
+
+.vazio .botao {
+  display: inline-block;
+  margin-top: var(--esp-1);
+  text-decoration: none;
+}
+
+/* Painel do formulário pisca quando um botão de estado vazio leva até ele */
+.painel--destaque {
+  animation: painel-destaque 1.4s ease-out;
+}
+
+@keyframes painel-destaque {
+  0%, 55% { box-shadow: 0 0 0 3px var(--anel-foco), 0 0 0 1px var(--cor-foco); }
+  100% { box-shadow: var(--sombra); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel--destaque { animation: none; }
+}

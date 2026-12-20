@@ -100,9 +100,12 @@
           <div class="grafico-container">
             <canvas id="grafico-categorias"></canvas>
           </div>
-          <p id="grafico-vazio" class="ultimas__vazio" hidden>
-            Sem despesas neste mês para exibir.
-          </p>
+          <div id="grafico-vazio" class="vazio" hidden>
+            <span class="vazio__icone" aria-hidden="true">📊</span>
+            <p class="vazio__titulo">Sem despesas neste mês</p>
+            <p class="vazio__texto">Quando você registrar despesas, o gráfico por categoria aparece aqui.</p>
+            <button type="button" class="botao" data-abrir="#botao-nova-transacao">Registrar uma despesa</button>
+          </div>
         </section>
 
         <!-- Progresso das metas -->
@@ -120,8 +123,11 @@
         <section class="ultimas" aria-label="Últimas transações">
           <h3>Últimas transações</h3>
           <ul id="lista-ultimas" class="ultimas__lista">
-            <li class="ultimas__vazio">
-              Nenhuma transação registrada ainda. Comece adicionando a primeira!
+            <li class="vazio">
+              <span class="vazio__icone" aria-hidden="true">🧾</span>
+              <p class="vazio__titulo">Nenhuma transação ainda</p>
+              <p class="vazio__texto">Registre sua primeira receita ou despesa e acompanhe o saldo do mês aqui.</p>
+              <button type="button" class="botao" data-abrir="#botao-nova-transacao">+ Registrar primeira transação</button>
             </li>
           </ul>
         </section>
@@ -226,6 +232,7 @@
     <script src="js/graficos.js"></script>
     <script src="js/app.js"></script>
     <script src="js/transacao-rapida.js"></script>
+    <script src="js/vazio.js"></script>
     <script src="js/boas-vindas.js"></script>
   </body>
 </html>

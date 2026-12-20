@@ -105,9 +105,12 @@
         </div>
       </section>
 
-      <p id="relatorio-vazio" class="ultimas__vazio" hidden>
-        Nenhuma transação no período selecionado.
-      </p>
+      <div id="relatorio-vazio" class="vazio" hidden>
+        <span class="vazio__icone" aria-hidden="true">📑</span>
+        <p class="vazio__titulo">Nenhuma transação no período</p>
+        <p class="vazio__texto">Escolha outro período acima ou registre transações para ver os gráficos e o detalhamento.</p>
+        <a class="botao" href="transacoes.html">Registrar uma transação</a>
+      </div>
     </main>
 
   </div>
@@ -122,5 +125,6 @@
   <script src="../js/relatorio-detalhes.js"></script>
   <script src="../js/graficos.js"></script>
   <script src="../js/relatorios.js"></script>
+  <script src="../js/vazio.js"></script>
 </body>
 </html>

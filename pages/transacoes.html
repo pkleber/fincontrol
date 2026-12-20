@@ -109,7 +109,12 @@
           </tbody>
         </table>
         </div>
-        <p id="tabela-vazia" class="ultimas__vazio" hidden>Nenhuma transação neste mês.</p>
+        <div id="tabela-vazia" class="vazio" hidden>
+          <span class="vazio__icone" aria-hidden="true">🧾</span>
+          <p class="vazio__titulo" id="tabela-vazia-titulo"></p>
+          <p class="vazio__texto" id="tabela-vazia-texto"></p>
+          <button type="button" class="botao" data-foco="#campo-descricao">Adicionar transação</button>
+        </div>
       </section>
     </main>
 
@@ -121,5 +126,6 @@
   <script src="../js/categorias.js"></script>
   <script src="../js/transacao-dados.js"></script>
   <script src="../js/transacoes.js"></script>
+  <script src="../js/vazio.js"></script>
 </body>
 </html>

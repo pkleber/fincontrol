@@ -73,7 +73,12 @@
       <section aria-label="Minhas metas">
         <h3 class="secao__titulo">Minhas metas</h3>
         <div id="lista-metas" class="cartoes-grid"></div>
-        <p id="metas-vazio" class="ultimas__vazio" hidden>Nenhuma meta cadastrada ainda.</p>
+        <div id="metas-vazio" class="vazio" hidden>
+          <span class="vazio__icone" aria-hidden="true">🎯</span>
+          <p class="vazio__titulo">Nenhuma meta ainda</p>
+          <p class="vazio__texto">Defina um objetivo, como “Reserva de emergência” ou “Viagem”, com valor e prazo, e acompanhe o progresso.</p>
+          <button type="button" class="botao" data-foco="#meta-nome">Criar primeira meta</button>
+        </div>
       </section>
 
       <!-- ===================== ORÇAMENTO ===================== -->
@@ -107,7 +112,12 @@
           <input type="month" id="orc-filtro-mes" aria-label="Filtrar orçamentos por mês" />
         </div>
         <div id="lista-orcamentos" class="orcamentos"></div>
-        <p id="orcamentos-vazio" class="ultimas__vazio" hidden>Nenhum orçamento definido para este mês.</p>
+        <div id="orcamentos-vazio" class="vazio" hidden>
+          <span class="vazio__icone" aria-hidden="true">🧮</span>
+          <p class="vazio__titulo">Nenhum orçamento neste mês</p>
+          <p class="vazio__texto">Defina um limite de gasto por categoria e veja o quanto você já usou dele.</p>
+          <button type="button" class="botao" data-foco="#orc-categoria">Definir um orçamento</button>
+        </div>
       </section>
     </main>
 
@@ -134,5 +144,6 @@
   <script src="../js/categorias.js"></script>
   <script src="../js/celebracao.js"></script>
   <script src="../js/metas.js"></script>
+  <script src="../js/vazio.js"></script>
 </body>
 </html>

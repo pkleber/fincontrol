@@ -94,7 +94,12 @@
       <section aria-label="Minhas caixinhas">
         <h3 class="secao__titulo">Minhas caixinhas</h3>
         <div id="lista-caixinhas" class="cartoes-grid"></div>
-        <p id="caixinhas-vazio" class="ultimas__vazio" hidden>Nenhuma caixinha criada ainda.</p>
+        <div id="caixinhas-vazio" class="vazio" hidden>
+          <span class="vazio__icone" aria-hidden="true">📈</span>
+          <p class="vazio__titulo">Nenhuma caixinha ainda</p>
+          <p class="vazio__texto">Uma caixinha é um valor guardado que rende uma porcentagem do CDI. Crie uma para ver o rendimento estimado.</p>
+          <button type="button" class="botao" data-foco="#cx-nome">Criar primeira caixinha</button>
+        </div>
         <p class="card__detalhe">
           * Valores brutos estimados por juros compostos em dias úteis (~252/ano),
           sem descontar IR/IOF e desconsiderando feriados.
@@ -108,5 +113,6 @@
   <script src="../js/utils.js"></script>
   <script src="../js/storage.js"></script>
   <script src="../js/investimentos.js"></script>
+  <script src="../js/vazio.js"></script>
 </body>
 </html>

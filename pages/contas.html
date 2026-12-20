@@ -93,9 +93,12 @@
         <section aria-label="Minhas contas">
           <h3 class="secao__titulo">Minhas contas</h3>
           <div id="lista-contas" class="cartoes-grid"></div>
-          <p id="contas-vazio" class="ultimas__vazio" hidden>
-            Nenhuma conta cadastrada ainda.
-          </p>
+          <div id="contas-vazio" class="vazio" hidden>
+            <span class="vazio__icone" aria-hidden="true">🏦</span>
+            <p class="vazio__titulo">Nenhuma conta cadastrada</p>
+            <p class="vazio__texto">Cadastre onde seu dinheiro fica (conta corrente, poupança, carteira) para acompanhar o saldo de cada uma.</p>
+            <button type="button" class="botao" data-foco="#conta-nome">Cadastrar primeira conta</button>
+          </div>
         </section>
 
         <!-- ===================== CARTÕES ===================== -->
@@ -171,9 +174,12 @@
         <section aria-label="Meus cartões">
           <h3 class="secao__titulo">Meus cartões</h3>
           <div id="lista-cartoes" class="cartoes-grid"></div>
-          <p id="cartoes-vazio" class="ultimas__vazio" hidden>
-            Nenhum cartão cadastrado ainda.
-          </p>
+          <div id="cartoes-vazio" class="vazio" hidden>
+            <span class="vazio__icone" aria-hidden="true">💳</span>
+            <p class="vazio__titulo">Nenhum cartão cadastrado</p>
+            <p class="vazio__texto">Cadastre um cartão para acompanhar o limite, o fechamento e a fatura atual.</p>
+            <button type="button" class="botao" data-foco="#cartao-nome">Cadastrar primeiro cartão</button>
+          </div>
         </section>
       </main>
     </div>
@@ -182,5 +188,6 @@
     <script src="../js/utils.js"></script>
     <script src="../js/storage.js"></script>
     <script src="../js/contas.js"></script>
+    <script src="../js/vazio.js"></script>
   </body>
 </html>
