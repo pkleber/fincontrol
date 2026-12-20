@@ -176,10 +176,10 @@ function restaurarCopia(copia) {
   });
 }
 
-/** Restaura um backup, substituindo os dados atuais */
 /** Maior backup aceito: o localStorage inteiro tem ~5 MB, mais que isso não caberia */
 const BACKUP_MAX_BYTES = 5 * 1024 * 1024;
 
+/** Restaura um backup, substituindo os dados atuais */
 function importarBackup(evento) {
   const arquivo = evento.target.files[0];
   if (!arquivo) return;

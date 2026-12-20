@@ -1,4 +1,4 @@
-/* Testes do js/relatorio-detalhes.js — rodar com: node --test tests/
+/* Testes do js/relatorio-detalhes.js — rodar com: node --test tests/*.test.js
    Funções puras: carregadas num contexto isolado, sem DOM. */
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
