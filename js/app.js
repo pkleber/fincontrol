@@ -87,8 +87,8 @@ function renderizarMetasDashboard() {
 
   metas.forEach((meta) => {
     const percentual = meta.valorAlvo > 0
-      ? Math.round((meta.valorAtual / meta.valorAlvo) * 100)
-      : 0;
+      ? Math.round((Number(meta.valorAtual) / Number(meta.valorAlvo)) * 100) || 0
+      : 0; // sempre número: vai para atributos e para style=""
     const nome = escaparHtml(meta.nome);
     const item = document.createElement("article");
     item.className = "orcamento";

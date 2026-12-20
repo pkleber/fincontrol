@@ -121,7 +121,7 @@ function selecionarMes(mes, { rolar = false } = {}) {
 /** Opções do seletor: alternativa ao clique no gráfico (teclado e leitores de tela) */
 function preencherSeletorDeMes(meses) {
   seletorDetalhe.innerHTML = [...meses].reverse()
-    .map((mes) => `<option value="${mes}">${escaparHtml(mesPorExtenso(mes))}</option>`)
+    .map((mes) => `<option value="${escaparHtml(mes)}">${escaparHtml(mesPorExtenso(mes))}</option>`)
     .join("");
 }
 
@@ -166,14 +166,17 @@ function renderizarCategorias(d) {
     categoriasDetalhe.innerHTML = `<li class="ultimas__vazio">Nenhuma despesa neste mês.</li>`;
     return;
   }
-  categoriasDetalhe.innerHTML = d.categoriasDespesa.map((c) => `
+  categoriasDetalhe.innerHTML = d.categoriasDespesa.map((c) => {
+    const percentual = Number(c.percentual) || 0; // vai para texto e para style=""
+    return `
     <li class="detalhe-categorias__item">
       <div class="detalhe-categorias__linha">
         <span>${escaparHtml(c.nome)}</span>
-        <span><strong>${formatarMoeda(c.valor)}</strong> <span class="variacao">${c.percentual}%</span></span>
+        <span><strong>${formatarMoeda(c.valor)}</strong> <span class="variacao">${percentual}%</span></span>
       </div>
-      <div class="barra"><div class="barra__preenchida barra--alerta" style="width: ${c.percentual}%"></div></div>
-    </li>`).join("");
+      <div class="barra"><div class="barra__preenchida barra--alerta" style="width: ${percentual}%"></div></div>
+    </li>`;
+  }).join("");
 }
 
 /** Tabela com as transações do mês (mais antigas primeiro) */
